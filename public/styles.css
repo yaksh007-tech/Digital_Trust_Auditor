@@ -207,11 +207,13 @@ footer { padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem); }
   font-family: "Inter Tight", Inter, sans-serif; font-weight: 800; letter-spacing: -.03em;
   font-size: clamp(2.4rem, 9vw, 7rem); line-height: 1; margin: 0 0 1.5rem;
 }
-.footer-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1rem; }
-.footer-row p { margin: 0; color: var(--grey); }
-.footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-.footer-links a { color: var(--grey); text-decoration: none; }
-.footer-links a:hover { color: var(--ink, inherit); text-decoration: underline; }
+.footer-row { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem 2rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1rem; }
+.footer-row p { margin: 0; color: var(--grey); font-size: .92rem; }
+/* Legal links as quiet editorial labels — same small uppercase Inter
+   treatment as the hero index/top bar, muted grey, never a bolted-on bar. */
+.footer-links { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+.footer-links a { color: var(--grey); text-decoration: none; font-size: .78rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
 /* Responsive */
 @media (max-width: 900px) {
