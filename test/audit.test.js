@@ -1,0 +1,127 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const test = require('node:test');
+const { auditSite, normalizeUrl, isPrivateIp, parsePage } = require('../lib/audit');
+const { createServer } = require('../server');
+
+test('normalizeUrl adds https and rejects unsafe schemes and credentials', () => {
+  assert.equal(normalizeUrl('example.com').toString(), 'https://example.com/');
+  assert.throws(() => normalizeUrl('file:///etc/passwd'), /Only http and https/);
+  assert.throws(() => normalizeUrl('https://user:pass@example.com'), /embedded/);
+  assert.throws(() => normalizeUrl(''), /Enter a website URL/);
+});
+
+test('isPrivateIp covers loopback, LAN, link-local and mapped addresses', () => {
+  for (const ip of ['127.0.0.1', '10.0.0.5', '172.16.0.1', '192.168.1.1', '169.254.169.254', '::1', 'fe80::1', 'fd00::1', '::ffff:127.0.0.1']) {
+    assert.equal(isPrivateIp(ip), true, ip);
+  }
+  for (const ip of ['8.8.8.8', '1.1.1.1', '2606:4700:4700::1111']) {
+    assert.equal(isPrivateIp(ip), false, ip);
+  }
+});
+
+test('parsePage extracts title, meta, forms, links and images', () => {
+  const page = parsePage(`<!doctype html><html lang="en"><head>
+    <title>Test Site Title</title><meta name="viewport" content="width=device-width">
+    <meta name="description" content="A description that is long enough to matter here.">
+    </head><body><h1>Hello</h1><a href="/about">About</a>
+    <img src="/x.png"><form action="/login" method="post">
+    <label for="pw">Password</label><input id="pw" type="password"></form></body></html>`,
+  'https://example.com/');
+  assert.equal(page.title, 'Test Site Title');
+  assert.equal(page.lang, 'en');
+  assert.equal(page.hasViewport, true);
+  assert.equal(page.links[0].resolved, 'https://example.com/about');
+  assert.equal(page.images[0].alt, null);
+  assert.equal(page.forms[0].hasPassword, true);
+});
+
+function listen(server) {
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
+}
+
+test('full audit against a local fixture site, without leaking exposed secrets', async (t) => {
+  const secret = 'fixture-value-that-must-not-appear';
+  const target = http.createServer((req, res) => {
+    if (req.url === '/.env') {
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      return res.end(`APP_MODE=fixture
+FIXTURE_KEY=${secret}
+`);
+    }
+    if (req.url === '/robots.txt') { res.writeHead(200); return res.end('User-agent: *\nSitemap: /sitemap.xml'); }
+    if (req.url === '/sitemap.xml') { res.writeHead(200); return res.end('<urlset></urlset>'); }
+    if (req.url === '/missing') { res.writeHead(404); return res.end('nope'); }
+    if (req.url === '/about') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<title>About</title>'); }
+    res.writeHead(200, {
+      'Content-Type': 'text/html',
+      'X-Content-Type-Options': 'nosniff',
+      'Set-Cookie': 'session=abc; Path=/',
+    });
+    return res.end(`<!doctype html><html lang="en"><head>
+      <title>Fixture Business Website</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="A fixture business website used to verify the trust auditor end to end.">
+      </head><body><h1>Fixture</h1>
+      <a href="/about">About</a><a href="/missing">Broken</a>
+      <a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+      <a href="/services">Services</a><a href="/pricing">Pricing</a>
+      <a href="/blog">Blog</a><a href="/faq">FAQ</a>
+      <a href="mailto:hi@example.com">Contact</a>
+      <img src="/hero.png">
+      </body></html>`);
+  });
+  const port = await listen(target);
+  t.after(() => target.close());
+
+  const report = await auditSite(`http://127.0.0.1:${port}/`, { allowPrivateTargets: true, ai: false });
+  assert.equal(report.reachable, true);
+  assert.ok(report.findings.length >= 20, `expected 20+ checks, got ${report.findings.length}`);
+  const exposed = report.findings.find((f) => f.id === 'exposed-files');
+  assert.equal(exposed.status, 'fail');
+  assert.ok(report.score <= 49, 'exposed .env must cap the score');
+  assert.ok(!JSON.stringify(report).includes(secret), 'secret value must never appear in the report');
+  const broken = report.findings.find((f) => f.id === 'broken-links');
+  assert.equal(broken.status, 'warn');
+  assert.equal(report.categories.length, 5);
+  assert.ok(report.summary.topFixes.length > 0);
+});
+
+test('SSRF protection blocks private targets by default', async () => {
+  await assert.rejects(
+    () => auditSite('http://127.0.0.1:9/', { ai: false }),
+    (err) => err.code === 'SSRF_BLOCKED'
+  );
+  await assert.rejects(
+    () => auditSite('http://169.254.169.254/latest/meta-data/', { ai: false }),
+    (err) => err.code === 'SSRF_BLOCKED'
+  );
+});
+
+test('server serves the UI, health check and rejects private audit targets', async (t) => {
+  const server = createServer();
+  const port = await listen(server);
+  t.after(() => server.close());
+  const base = `http://127.0.0.1:${port}`;
+
+  const health = await fetch(`${base}/health`).then((r) => r.json());
+  assert.equal(health.ok, true);
+
+  const home = await fetch(base).then((r) => r.text());
+  assert.match(home, /Digital Trust Auditor/);
+  assert.match(home, /Nobody tests/);
+
+  const blocked = await fetch(`${base}/api/audit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: 'http://127.0.0.1:9/' }),
+  });
+  assert.equal(blocked.status, 400);
+  const body = await blocked.json();
+  assert.equal(body.code, 'SSRF_BLOCKED');
+
+  const traversal = await fetch(`${base}/../server.js`);
+  assert.equal(traversal.status, 404);
+});

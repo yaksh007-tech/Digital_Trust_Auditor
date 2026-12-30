@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Trust Auditor — Is your website actually trustworthy?</title>
+  <meta name="description" content="Audit any website for security, testing, performance, accessibility and trust problems. Get a Trust Score and a plain-English fix plan in seconds.">
+  <meta property="og:title" content="Digital Trust Auditor">
+  <meta property="og:description" content="Everyone builds websites. Almost nobody tests them. Audit security, QA, performance, accessibility and trust in one report.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23111'/%3E%3Cpath d='M28 52l14 14 30-34' stroke='white' stroke-width='11' fill='none'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">TRUST<span>AUDITOR</span></a>
+    <nav aria-label="Main">
+      <a href="#audit">Audit</a>
+      <a href="#checks">Checks</a>
+      <a href="#report">Report</a>
+    </nav>
+    <p class="topbar-note">Security · QA · Trust</p>
+  </header>
+
+  <main>
+    <section class="hero" id="audit">
+      <div class="hero-index" aria-hidden="true">
+        <span>01</span><span>Website audit</span><span>Est. 2026</span>
+      </div>
+      <h1>
+        <span class="line">Everyone builds</span>
+        <span class="line">websites.</span>
+        <span class="line outline">Nobody tests</span>
+        <span class="line">them properly.</span>
+      </h1>
+      <div class="hero-grid">
+        <p class="lede">Paste a URL. Get a <strong>Trust Score</strong>, the security and testing problems hiding on the page, and an AI-written fix plan in plain English — before your customers find them.</p>
+        <form id="audit-form" novalidate>
+          <label for="url-input">Website URL</label>
+          <div class="url-row">
+            <input id="url-input" name="url" type="text" inputmode="url" autocomplete="url"
+                   placeholder="yourwebsite.com" required>
+            <button id="audit-button" type="submit">Run audit →</button>
+          </div>
+          <p class="form-note">Only scan websites you own or have permission to test. Public-surface checks only — no hacking, no brute force.</p>
+          <div class="quick-actions">
+            <button type="button" class="chip" data-fill="yaksh-portfolio.onrender.com">Try my portfolio</button>
+            <button type="button" class="chip" data-fill="restaurantos-os13.onrender.com">Try RestaurantOS</button>
+            <button type="button" class="chip" id="sample-button">See sample report</button>
+          </div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </div>
+      <div id="progress" class="progress" hidden aria-live="polite">
+        <div class="progress-bar"><span id="progress-fill"></span></div>
+        <p id="progress-text">Connecting to the website…</p>
+      </div>
+      <div id="history" class="history" hidden>
+        <h2>Recent audits</h2>
+        <ul id="history-list"></ul>
+      </div>
+    </section>
+
+    <section class="checks" id="checks" aria-labelledby="checks-title">
+      <div class="section-head">
+        <p>02 — What gets checked</p>
+        <h2 id="checks-title">Five scores.<br>One verdict.</h2>
+      </div>
+      <ol class="check-index">
+        <li><span>35</span><div><h3>Security</h3><p>HTTPS &amp; certificate, security headers, cookie flags, mixed content, exposed <code>.env</code> / <code>.git</code> files.</p></div></li>
+        <li><span>25</span><div><h3>Testing &amp; QA</h3><p>Broken links, page status, mobile viewport, unsafe forms, duplicate IDs, empty links.</p></div></li>
+        <li><span>15</span><div><h3>Performance</h3><p>Response time, page size, compression, caching, render-blocking scripts.</p></div></li>
+        <li><span>10</span><div><h3>Accessibility</h3><p>Language, heading structure, image alt text, form labels.</p></div></li>
+        <li><span>15</span><div><h3>Trust &amp; SEO</h3><p>Title, meta description, social preview, contact &amp; policy pages, robots and sitemap.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="report" id="report" aria-labelledby="report-title" hidden>
+      <div class="section-head">
+        <p>03 — Audit report</p>
+        <h2 id="report-title">The verdict.</h2>
+      </div>
+      <p id="sample-banner" class="sample-banner" hidden>Sample report — illustrative data, not a real scan.</p>
+      <div class="report-top">
+        <div class="score-block">
+          <p class="score-label">Trust Score</p>
+          <p class="score-value"><span id="score-number">0</span><small>/100</small></p>
+          <p class="grade">Grade <strong id="grade-letter">–</strong></p>
+          <div class="score-track" aria-hidden="true"><span id="score-fill"></span></div>
+          <p id="score-caps" class="score-caps"></p>
+        </div>
+        <div class="verdict-block">
+          <p class="audited-url" id="audited-url"></p>
+          <p class="verdict" id="verdict"></p>
+          <p class="ai-summary" id="ai-summary"></p>
+          <p class="summary-source" id="summary-source"></p>
+          <div class="report-actions">
+            <button type="button" id="print-button">Print / save PDF</button>
+            <button type="button" id="copy-button">Copy summary</button>
+            <button type="button" id="json-button">Download JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="categories" id="categories" aria-label="Category scores"></div>
+
+      <div class="fix-first">
+        <h3>Fix first</h3>
+        <ol id="fix-list"></ol>
+        <p id="fix-empty" hidden>Nothing to fix. This site passed every check we ran.</p>
+      </div>
+
+      <div class="findings-head">
+        <h3>All checks</h3>
+        <div class="filters" role="group" aria-label="Filter findings">
+          <button type="button" data-filter="all" class="active">All</button>
+          <button type="button" data-filter="fail">Failed</button>
+          <button type="button" data-filter="warn">Warnings</button>
+          <button type="button" data-filter="pass">Passed</button>
+        </div>
+      </div>
+      <div id="findings"></div>
+      <p class="disclaimer" id="disclaimer"></p>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-big">TRUST, VERIFIED.</p>
+    <div class="footer-row">
+      <p>Digital Trust Auditor — built by Yaksh Barot, Ahmedabad.</p>
+      <p>A public-surface audit, not a penetration test.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
