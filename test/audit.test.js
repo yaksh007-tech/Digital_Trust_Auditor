@@ -125,3 +125,48 @@ test('server serves the UI, health check and rejects private audit targets', asy
   const traversal = await fetch(`${base}/../server.js`);
   assert.equal(traversal.status, 404);
 });
+
+test('sleeping free-tier site is retried until awake, not scored on its loading page', async (t) => {
+  let hits = 0;
+  const target = http.createServer((req, res) => {
+    if (req.url === '/') {
+      hits += 1;
+      if (hits <= 2) {
+        res.writeHead(503, { 'Content-Type': 'text/html' });
+        return res.end('<title>Render - Application loading</title>');
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end(`<!doctype html><html lang="en"><head>
+        <title>Awake Business Website</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="An awake business website used to verify wake-up retry handling.">
+        </head><body><h1>Awake</h1></body></html>`);
+    }
+    res.writeHead(404);
+    return res.end('nope');
+  });
+  const port = await listen(target);
+  t.after(() => target.close());
+
+  const report = await auditSite(`http://127.0.0.1:${port}/`, {
+    allowPrivateTargets: true, ai: false, wakeRetries: 5, wakeDelayMs: 10,
+  });
+  assert.equal(report.reachable, true);
+  assert.equal(report.title, 'Awake Business Website');
+  assert.equal(report.findings.find((f) => f.id === 'status').status, 'pass');
+});
+
+test('site that never wakes gets an honest unreachable report, not a fake score', async (t) => {
+  const target = http.createServer((req, res) => {
+    res.writeHead(503, { 'Content-Type': 'text/html' });
+    res.end('<title>Render - Application loading</title>');
+  });
+  const port = await listen(target);
+  t.after(() => target.close());
+
+  const report = await auditSite(`http://127.0.0.1:${port}/`, {
+    allowPrivateTargets: true, ai: false, wakeRetries: 2, wakeDelayMs: 10,
+  });
+  assert.equal(report.reachable, false);
+  assert.match(report.findings[0].evidence, /still waking up/);
+});

@@ -17,7 +17,7 @@ function setProgress(step) {
     'Checking HTTPS, certificate and security headers…',
     'Testing links, forms and mobile readiness…',
     'Measuring performance and accessibility…',
-    'Scoring trust signals and writing your fix plan…',
+    'Scoring trust signals and writing your fix plan… (sleeping free-tier sites can take a minute to wake)',
   ];
   $('#progress').hidden = false;
   $('#progress-text').textContent = steps[Math.min(step, steps.length - 1)];

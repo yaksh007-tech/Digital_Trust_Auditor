@@ -102,6 +102,10 @@ An auditor must not become an attack tool:
 ## Honest limitations (MVP)
 
 - Audits one page (the URL given) plus up to 12 of its links.
+- Sleeping free-tier sites are detected (host "application loading" pages)
+  and retried for up to ~40 seconds, so they are scored on their real page,
+  not the host's loading screen. If the site never wakes, the report says
+  so instead of inventing a score.
 - No JavaScript rendering yet, so content injected purely by client-side JS
   may be missed.
 - HTML parsing is dependency-free and best-effort, not a full DOM.
