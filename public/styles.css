@@ -209,6 +209,9 @@ footer { padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem); }
 }
 .footer-row { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1rem; }
 .footer-row p { margin: 0; color: var(--grey); }
+.footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.footer-links a { color: var(--grey); text-decoration: none; }
+.footer-links a:hover { color: var(--ink, inherit); text-decoration: underline; }
 
 /* Responsive */
 @media (max-width: 900px) {

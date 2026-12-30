@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <rect x="48" y="48" width="1104" height="534" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+  <rect x="96" y="104" width="84" height="84" fill="#0a0a0a"/>
+  <path d="M116 148l18 18 32-38" stroke="#ffffff" stroke-width="11" fill="none" stroke-linecap="square"/>
+  <text x="96" y="300" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="800" letter-spacing="-2" fill="#0a0a0a">Digital Trust Auditor</text>
+  <text x="96" y="372" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="#5c5c5c">Security · QA · Performance · Accessibility · Trust</text>
+  <text x="96" y="492" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" letter-spacing="4" fill="#0a0a0a">TRUST, VERIFIED.</text>
+</svg>
