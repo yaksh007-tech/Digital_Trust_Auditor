@@ -179,6 +179,37 @@ test('site that never wakes gets an honest unreachable report, not a fake score'
   assert.match(report.findings[0].evidence, /still waking up/);
 });
 
+test('link to a sleeping host is not counted as a broken link', async (t) => {
+  const target = http.createServer((req, res) => {
+    if (req.url === '/') {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end(`<!doctype html><html lang="en"><head>
+        <title>Site Linking To A Sleeping Host</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="A website whose contact link points at a sleeping free-tier host.">
+        </head><body><h1>Home</h1>
+        <a href="/sleeping">Contact</a> <a href="/privacy">Privacy Policy</a>
+        </body></html>`);
+    }
+    if (req.url === '/sleeping') {
+      res.writeHead(503, { 'Content-Type': 'text/html' });
+      return res.end('<title>Render - Application loading</title>');
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    return res.end('<title>Privacy</title>');
+  });
+  const port = await listen(target);
+  t.after(() => target.close());
+
+  const report = await auditSite(`http://127.0.0.1:${port}/`, {
+    allowPrivateTargets: true, ai: false, linkWakeDelayMs: 10,
+  });
+  const brokenLinks = report.findings.find((f) => f.id === 'broken-links');
+  assert.equal(brokenLinks.status, 'pass');
+  assert.match(brokenLinks.evidence, /0 broken/);
+  assert.match(brokenLinks.evidence, /temporarily unavailable/);
+});
+
 test('truncated gzip body still decompresses the head instead of parsing as garbage', async () => {
   const html = `<!doctype html><html lang="en"><head><title>Big Portfolio Page</title>`
     + `<meta name="viewport" content="width=device-width, initial-scale=1"></head>`
