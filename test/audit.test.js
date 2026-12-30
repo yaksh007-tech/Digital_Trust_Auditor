@@ -3,7 +3,8 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const test = require('node:test');
-const { auditSite, normalizeUrl, isPrivateIp, parsePage } = require('../lib/audit');
+const zlib = require('node:zlib');
+const { auditSite, normalizeUrl, isPrivateIp, parsePage, decodeBody } = require('../lib/audit');
 const { createServer } = require('../server');
 
 test('normalizeUrl adds https and rejects unsafe schemes and credentials', () => {
@@ -87,6 +88,13 @@ FIXTURE_KEY=${secret}
   assert.equal(broken.status, 'warn');
   assert.equal(report.categories.length, 5);
   assert.ok(report.summary.topFixes.length > 0);
+  // Scoring basis, improvement areas and security plan are part of the report.
+  assert.equal(Object.values(report.scoringBasis.weights).reduce((a, b) => a + b, 0), 100);
+  assert.equal(report.improvementAreas.length, 5);
+  assert.ok(report.improvementAreas[0].recoverablePoints >= report.improvementAreas[4].recoverablePoints);
+  assert.ok(report.improvementAreas.every((a) => a.priority));
+  assert.ok(report.securityPlan.some((s) => s.id === 'exposed-files' && s.severity === 'critical'));
+  assert.ok(report.securityPlan.every((s) => s.fix && s.why));
 });
 
 test('SSRF protection blocks private targets by default', async () => {
@@ -169,4 +177,17 @@ test('site that never wakes gets an honest unreachable report, not a fake score'
   });
   assert.equal(report.reachable, false);
   assert.match(report.findings[0].evidence, /still waking up/);
+});
+
+test('truncated gzip body still decompresses the head instead of parsing as garbage', async () => {
+  const html = `<!doctype html><html lang="en"><head><title>Big Portfolio Page</title>`
+    + `<meta name="viewport" content="width=device-width, initial-scale=1"></head>`
+    + `<body>${'<p>filler content for a very large page</p>'.repeat(20000)}</body></html>`;
+  const gzipped = zlib.gzipSync(html);
+  const truncated = gzipped.subarray(0, Math.floor(gzipped.length * 0.6));
+  const decoded = await decodeBody(truncated, 'gzip');
+  const page = parsePage(decoded.toString('utf8'), 'https://example.com/');
+  assert.equal(page.title, 'Big Portfolio Page');
+  assert.equal(page.hasViewport, true);
+  assert.equal(page.lang, 'en');
 });

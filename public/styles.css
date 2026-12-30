@@ -140,6 +140,32 @@ code { font-family: inherit; font-weight: 700; color: var(--ink); }
 .category .cat-track span { display: block; height: 100%; background: var(--ink); }
 .category p { color: var(--grey); font-size: .85rem; margin: .5rem 0 0; }
 
+.scoring-strip { border: 1px solid var(--ink); padding: 1rem 1.2rem; margin-top: 1.5rem; max-width: 60rem; }
+.improvement, .security-plan, .scoring-basis { margin-bottom: 2.5rem; }
+.improvement h3, .security-plan h3, .scoring-basis h3 {
+  font-family: "Inter Tight", Inter, sans-serif; font-size: 1.6rem; margin: 0 0 .4rem;
+}
+.section-note { color: var(--grey); margin: 0 0 1rem; max-width: 46rem; }
+#improvement-areas { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+#improvement-areas li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem 1.5rem;
+  padding: 1rem 0; border-bottom: 1px solid var(--line); align-items: baseline;
+}
+#improvement-areas .area-name { font-weight: 800; font-size: 1.1rem; }
+#improvement-areas .area-score { font-family: "Inter Tight", Inter, sans-serif; font-weight: 800; font-size: 1.6rem; }
+#improvement-areas .area-meta { color: var(--grey); grid-column: 1 / -1; margin: 0; }
+.priority { font-weight: 800; text-transform: uppercase; font-size: .72rem; letter-spacing: .06em; border: 1px solid var(--ink); padding: .12rem .45rem; margin-left: .6rem; white-space: nowrap; }
+.priority.urgent { background: var(--ink); color: var(--paper); }
+#security-plan { margin: 0; padding-left: 1.4rem; }
+#security-plan li { margin-bottom: 1.1rem; max-width: 54rem; }
+#security-plan .sev { font-weight: 800; text-transform: uppercase; font-size: .75rem; letter-spacing: .06em; border: 1px solid var(--ink); padding: .1rem .4rem; margin-right: .5rem; }
+#security-plan .sev.critical, #security-plan .sev.high { background: var(--ink); color: var(--paper); }
+#security-plan p { margin: .25rem 0 0; color: var(--grey); }
+#security-plan p.fix { color: var(--ink); border-left: 4px solid var(--ink); padding-left: .8rem; }
+.scoring-basis ul { margin: 0; padding-left: 1.3rem; max-width: 56rem; }
+.scoring-basis li { margin-bottom: .55rem; }
+#scoring-dynamic { font-weight: 700; }
+
 .fix-first { border: 2px solid var(--ink); padding: 1.4rem; margin-bottom: 2.5rem; }
 .fix-first h3, .findings-head h3 {
   font-family: "Inter Tight", Inter, sans-serif; font-size: 1.6rem; margin: 0 0 1rem;

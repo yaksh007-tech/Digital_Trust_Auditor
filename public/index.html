@@ -76,6 +76,7 @@
         <li><span>10</span><div><h3>Accessibility</h3><p>Language, heading structure, image alt text, form labels.</p></div></li>
         <li><span>15</span><div><h3>Trust &amp; SEO</h3><p>Title, meta description, social preview, contact &amp; policy pages, robots and sitemap.</p></div></li>
       </ol>
+      <p class="scoring-strip"><strong>Scoring basis:</strong> passed check = full points, warning = half, failed = 0. The Trust Score is the weighted average of the five areas above, so security improvements move your score the most. Exposed secrets cap any site at 49/100.</p>
     </section>
 
     <section class="report" id="report" aria-labelledby="report-title" hidden>
@@ -107,10 +108,35 @@
 
       <div class="categories" id="categories" aria-label="Category scores"></div>
 
+      <div class="improvement">
+        <h3>Where improvement is required most</h3>
+        <p class="section-note">Areas ranked by how many Trust Score points they are costing this website. Start at the top.</p>
+        <ol id="improvement-areas"></ol>
+      </div>
+
+      <div class="security-plan">
+        <h3>Security improvement plan</h3>
+        <p class="section-note">Every security weakness found, in the order it should be fixed, with the exact change to make.</p>
+        <ol id="security-plan"></ol>
+        <p id="security-empty" hidden>No security weaknesses found in this audit. The basics — encryption, headers, cookies and exposed files — all passed.</p>
+      </div>
+
       <div class="fix-first">
         <h3>Fix first</h3>
         <ol id="fix-list"></ol>
         <p id="fix-empty" hidden>Nothing to fix. This site passed every check we ran.</p>
+      </div>
+
+      <div class="scoring-basis">
+        <h3>How your score is calculated</h3>
+        <p id="scoring-dynamic"></p>
+        <ul>
+          <li><strong>Weights:</strong> Security 35 · Testing &amp; QA 25 · Performance 15 · Accessibility 10 · Trust &amp; SEO 15. Security counts most because a beautiful site that leaks data is not trustworthy.</li>
+          <li><strong>Points:</strong> every check has a weight inside its category. Passed = full points, warning = half points, failed = 0. A category score is points earned ÷ points available in that category.</li>
+          <li><strong>Trust Score</strong> is the weighted average of the five category scores. Checks that do not apply (for example cookie flags when no cookies are set) are excluded, not counted as failures.</li>
+          <li><strong>Safety caps:</strong> exposed sensitive files (<code>.env</code>, <code>.git</code>) cap the score at 49. A form that exposes user data caps it at 59 — no matter how good everything else looks.</li>
+          <li><strong>Grades:</strong> A = 90+, B = 80+, C = 65+, D = 50+, F = below 50.</li>
+        </ul>
       </div>
 
       <div class="findings-head">

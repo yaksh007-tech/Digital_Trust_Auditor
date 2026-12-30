@@ -28,6 +28,21 @@ Score caps keep the verdict honest: a site exposing sensitive files cannot
 score above **49**, and a site whose form exposes user data cannot score
 above **59**, no matter how good everything else looks.
 
+### Scoring basis & improvement plan
+
+Every report explains itself:
+
+- **Basis:** each check has a weight inside its category; passed = full
+  points, warning = half, failed = 0. A category score is points earned ÷
+  points available. The Trust Score is the weighted average of the five
+  categories, so security fixes move the score most. Checks that do not
+  apply to a page are excluded, not failed.
+- **Where improvement is required most:** areas ranked by how many Trust
+  Score points they are costing, with urgent/needs-improvement labels and
+  the points recoverable by fixing each area.
+- **Security improvement plan:** every security weakness in fix order
+  (critical → low), each with evidence, why it matters, and the exact fix.
+
 ## The AI part
 
 Real checks run first — the AI never invents findings. Then:

@@ -112,6 +112,65 @@ function renderReport(report, isSample) {
     categories.append(card);
   }
 
+  const areas = report.improvementAreas || report.categories
+    .filter((c) => c.score !== null)
+    .map((c) => ({
+      label: c.label, score: c.score, weight: c.weight,
+      failed: c.failed, warnings: c.warnings, passed: c.passed,
+      recoverablePoints: Math.round(c.weight * (100 - c.score)) / 100,
+      priority: c.score < 50 ? 'Urgent improvement required'
+        : c.score < 70 ? 'Needs improvement'
+        : c.score < 85 ? 'Good, small fixes left' : 'Strong',
+    }))
+    .sort((a, b) => b.recoverablePoints - a.recoverablePoints);
+  const areasList = $('#improvement-areas');
+  areasList.replaceChildren();
+  for (const area of areas) {
+    const item = el('li');
+    const name = el('span', 'area-name', area.label);
+    const priority = el('span',
+      `priority${area.priority.startsWith('Urgent') ? ' urgent' : ''}`, area.priority);
+    name.append(priority);
+    item.append(name);
+    item.append(el('span', 'area-score', `${area.score}/100`));
+    item.append(el('p', 'area-meta',
+      `${area.failed} failed · ${area.warnings} warnings · ${area.passed} passed. `
+      + (area.recoverablePoints > 0
+        ? `Fixing this area can add up to ~${area.recoverablePoints} points to the Trust Score.`
+        : 'This area is not costing any points.')));
+    areasList.append(item);
+  }
+
+  const plan = report.securityPlan || report.findings
+    .filter((x) => x.category === 'security' && x.status !== 'pass')
+    .map((x) => ({
+      title: x.title, severity: x.severity, evidence: x.evidence,
+      why: x.explanation, fix: x.fix,
+    }));
+  const planList = $('#security-plan');
+  planList.replaceChildren();
+  $('#security-empty').hidden = plan.length > 0;
+  for (const step of plan) {
+    const item = el('li');
+    item.append(el('span', `sev ${step.severity}`, step.severity));
+    item.append(document.createTextNode(step.title));
+    if (step.evidence) item.append(el('p', '', step.evidence));
+    item.append(el('p', '', step.why));
+    item.append(el('p', 'fix', `Fix: ${step.fix}`));
+    planList.append(item);
+  }
+
+  const passed = report.findings.filter((x) => x.status === 'pass').length;
+  const warned = report.findings.filter((x) => x.status === 'warn').length;
+  const failed = report.findings.filter((x) => x.status === 'fail').length;
+  $('#scoring-dynamic').textContent =
+    `This report ran ${report.findings.length} checks: ${passed} passed (full points), `
+    + `${warned} warnings (half points), ${failed} failed (0 points).`
+    + (areas.length && areas[0].recoverablePoints > 0
+      ? ` The biggest improvement area is ${areas[0].label} (${areas[0].score}/100), `
+        + `costing ~${areas[0].recoverablePoints} Trust Score points.`
+      : '');
+
   const fixList = $('#fix-list');
   fixList.replaceChildren();
   $('#fix-empty').hidden = report.summary.topFixes.length > 0;
@@ -266,9 +325,17 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('#copy-button').addEventListener('click', async (event) => {
     if (!currentReport) return;
+    const weakest = (currentReport.improvementAreas || [])[0];
+    const securitySteps = currentReport.securityPlan || [];
     const text = `Digital Trust Auditor — ${currentReport.finalUrl}\n`
       + `Trust Score: ${currentReport.score}/100 (Grade ${currentReport.grade})\n`
       + `${currentReport.summary.text}\n`
+      + (weakest && weakest.recoverablePoints > 0
+        ? `Biggest improvement area: ${weakest.label} (${weakest.score}/100, ~${weakest.recoverablePoints} points recoverable).\n`
+        : '')
+      + (securitySteps.length
+        ? `Security improvement plan:\n${securitySteps.map((s, i) => `${i + 1}. [${s.severity}] ${s.title} — ${s.fix}`).join('\n')}\n`
+        : 'Security: no weaknesses found.\n')
       + (currentReport.summary.topFixes.length
         ? `Fix first:\n${currentReport.summary.topFixes.map((f, i) => `${i + 1}. ${f.title} — ${f.fix}`).join('\n')}`
         : 'No fixes required.');
