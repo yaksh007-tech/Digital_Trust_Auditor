@@ -126,7 +126,7 @@ function createServer(options = {}) {
       res.writeHead(200, {
         ...SECURITY_HEADERS,
         'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-        'Cache-Control': relative === 'index.html' ? 'no-cache' : 'public, max-age=3600',
+        'Cache-Control': relative === 'index.html' ? 'no-cache' : 'public, max-age=300',
         'Content-Length': data.length,
       });
       return res.end(req.method === 'HEAD' ? undefined : data);
