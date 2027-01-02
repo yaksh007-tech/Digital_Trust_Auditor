@@ -1,1 +1,19 @@
-{"description":"AI-powered website trust auditor: security, QA, performance, accessibility and trust checks with a plain-English fix plan.","engines":{"node":">=20"},"license":"MIT","main":"server.js","name":"digital-trust-auditor","scripts":{"check":"node --check server.js && node --check lib/audit.js && node --check public/app.js","start":"node server.js","test":"node --test"},"version":"1.0.0"}
+{
+  "description": "AI-powered website trust auditor: security, QA, performance, accessibility and trust checks, including rendered-page testing in headless Chromium (Playwright), with a plain-English fix plan.",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "main": "server.js",
+  "name": "digital-trust-auditor",
+  "scripts": {
+    "check": "node --check server.js && node --check lib/audit.js && node --check lib/browser-checks.js && node --check public/app.js",
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "version": "1.0.0",
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.1",
+    "playwright-core": "^1.66.1"
+  }
+}

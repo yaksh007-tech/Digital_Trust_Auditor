@@ -80,6 +80,21 @@ function renderReport(report, isSample) {
   $('#score-caps').textContent = (report.caps || []).join(' ');
   $('#disclaimer').textContent = report.disclaimer || '';
 
+  const shot = $('#rendered-shot');
+  const browserNote = $('#browser-note');
+  if (report.screenshot) {
+    $('#rendered-img').src = report.screenshot;
+    $('#rendered-caption').textContent =
+      'As rendered in headless Chromium — JavaScript ran, exactly what a visitor sees. '
+      + 'Rendered-page checks below cover JS errors, failed requests, covered buttons, mobile overflow and login-form handling.';
+    shot.hidden = false;
+    browserNote.hidden = true;
+  } else {
+    shot.hidden = true;
+    browserNote.hidden = !(report.browserChecks && !report.browserChecks.available);
+    if (!browserNote.hidden) browserNote.textContent = report.browserChecks.reason;
+  }
+
   const scoreNode = $('#score-number');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced) {

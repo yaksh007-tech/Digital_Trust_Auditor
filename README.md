@@ -14,10 +14,10 @@ Paste a URL and get a **Trust Score out of 100** with five category scores:
 
 | Category | Weight | Checks |
 | --- | ---: | --- |
-| Security | 35 | HTTPS, TLS certificate expiry, HSTS, CSP, clickjacking, MIME sniffing, referrer/permissions policies, cookie flags, mixed content, exposed `/.env`, `/.git/HEAD`, `/wp-config.php.bak`, server version disclosure |
-| Testing & QA | 25 | HTTP status, broken links (up to 12), mobile viewport, unsafe forms, duplicate IDs, empty links |
-| Performance | 15 | Response time, HTML size, compression, cache headers, render-blocking scripts, resource count |
-| Accessibility | 10 | Page language, H1 structure, image alt text, form labels |
+| Security | 35 | HTTPS, TLS certificate expiry, HSTS, CSP, clickjacking, MIME sniffing, referrer/permissions policies, cookie flags, mixed content, exposed `/.env`, `/.git/HEAD`, `/wp-config.php.bak`, server version disclosure, login-form handling (rendered page) |
+| Testing & QA | 25 | HTTP status, broken links (up to 12), mobile viewport, unsafe forms, duplicate IDs, empty links, **plus rendered-page checks in headless Chromium: JavaScript errors, blank renders, failed network requests, covered buttons, mobile horizontal overflow** |
+| Performance | 15 | Response time, HTML size, compression, cache headers, render-blocking scripts, resource count, rendered load time in a real browser |
+| Accessibility | 10 | Page language, H1 structure, image alt text, form labels, tap target size (rendered page) |
 | Trust & SEO | 15 | Title, meta description, Open Graph preview, favicon, canonical URL, contact/privacy/terms pages, robots.txt, sitemap.xml |
 
 Every failed or warning check includes **evidence, why it matters, and the
@@ -121,14 +121,18 @@ An auditor must not become an attack tool:
   and retried for up to ~40 seconds, so they are scored on their real page,
   not the host's loading screen. If the site never wakes, the report says
   so instead of inventing a score.
-- No JavaScript rendering yet, so content injected purely by client-side JS
-  may be missed.
-- HTML parsing is dependency-free and best-effort, not a full DOM.
+- Rendered-page checks load the URL in headless Chromium (Playwright) and
+  run its JavaScript, with a screenshot in the report. The browser never
+  clicks, submits forms, or enters credentials, so logins and payments are
+  inspected (form method/action/autocomplete), not exercised end to end.
+  If Chromium cannot run on the host, those checks are excluded from the
+  score and the report says so (`BROWSER_CHECKS=0` disables them).
+- Static HTML parsing is dependency-free and best-effort, not a full DOM.
 
 ## Roadmap
 
-1. **v2 — Deeper QA:** Playwright rendering, mobile + desktop screenshots,
-   console errors, crawl up to 20 pages, Lighthouse scores.
+1. **v2 — Deeper QA:** ✅ Playwright rendering, screenshot, console errors,
+   failed requests, mobile overflow. Next: crawl up to 20 pages, Lighthouse scores.
 2. **v3 — Repo audit:** connect GitHub, scan for committed secrets and
    vulnerable dependencies.
 3. **v4 — Monitoring:** scheduled re-audits, score-drop alerts on

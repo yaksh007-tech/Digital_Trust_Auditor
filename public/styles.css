@@ -128,6 +128,10 @@ code { font-family: inherit; font-weight: 700; color: var(--ink); }
 }
 .report-actions button:hover { background: var(--ink); color: var(--paper); }
 
+.rendered-shot { margin: 2rem 0 0; border: 1px solid var(--ink); }
+.rendered-shot img { display: block; width: 100%; height: auto; }
+.rendered-shot figcaption { color: var(--grey); font-size: .85rem; padding: .7rem 1rem; border-top: 1px solid var(--line); }
+
 .categories {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
   border: 1px solid var(--ink); margin: 2.5rem 0;
