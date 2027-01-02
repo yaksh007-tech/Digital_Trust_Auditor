@@ -106,9 +106,18 @@ function createServer(options = {}) {
         const body = await readJsonBody(req);
         activeAudits += 1;
         try {
+          // Optional test-account credentials for the E2E login check.
+          // Held only in memory for this audit; never stored or logged.
+          const testCredentials = body.testUsername
+            ? {
+              username: String(body.testUsername).slice(0, 200),
+              password: String(body.testPassword || '').slice(0, 200),
+            }
+            : undefined;
           const report = await auditSite(body.url, {
             allowPrivateTargets:
               options.allowPrivateTargets ?? process.env.ALLOW_PRIVATE_TARGETS === '1',
+            testCredentials,
           });
           return sendJson(res, 200, report);
         } finally {

@@ -54,6 +54,14 @@
                    placeholder="yourwebsite.com" required>
             <button id="audit-button" type="submit">Run audit →</button>
           </div>
+          <details class="test-account">
+            <summary>Optional: test the login flow end-to-end</summary>
+            <p class="form-note">Add a <strong>test account</strong> (never your real admin password) and the auditor will sign in with it in a real browser, verify the login works, and sign back out. Credentials are used only for this audit and never stored.</p>
+            <div class="url-row">
+              <input id="test-username" type="text" autocomplete="off" placeholder="Test username / email" aria-label="Test account username">
+              <input id="test-password" type="password" autocomplete="off" placeholder="Test password" aria-label="Test account password">
+            </div>
+          </details>
           <p class="form-note">Only scan websites you own or have permission to test. Public-surface checks only — no hacking, no brute force.</p>
           <div class="quick-actions">
             <button type="button" class="chip" data-fill="yaksh-portfolio.onrender.com">Try my portfolio</button>
@@ -118,6 +126,7 @@
       <figure class="rendered-shot" id="rendered-shot" hidden>
         <img id="rendered-img" alt="Screenshot of the audited page as rendered in a real browser">
         <figcaption id="rendered-caption"></figcaption>
+        <p class="visual-diff" id="visual-diff" hidden></p>
       </figure>
       <p class="summary-source" id="browser-note" hidden></p>
 

@@ -248,3 +248,8 @@ footer { padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem); }
   .finding { break-inside: avoid; }
   .finding-body { display: block !important; }
 }
+
+.test-account { margin-top: 1rem; border: 1px solid var(--line); padding: .8rem 1rem; }
+.test-account summary { font-weight: 700; cursor: pointer; min-height: 24px; }
+.test-account .url-row { margin-top: .6rem; }
+.visual-diff { color: var(--grey); font-size: .85rem; padding: 0 1rem .8rem; margin: 0; }

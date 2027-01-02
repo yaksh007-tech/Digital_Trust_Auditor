@@ -60,3 +60,23 @@ test('unavailable browser adds no findings, so sites are not penalised', () => {
   assert.deepEqual(buildBrowserFindings({ available: false, reason: 'no chromium' }), []);
   assert.deepEqual(buildBrowserFindings(null), []);
 });
+
+const { buildDeepFindings } = require('../lib/audit');
+
+test('deep findings: crawl, api surface, concurrency', () => {
+  const findings = buildDeepFindings({
+    crawl: { pages: [
+      { url: 'https://x.test/about', status: 200, title: 'About' },
+      { url: 'https://x.test/gone', status: 404, title: '' },
+    ] },
+    apiProbe: { endpoints: [
+      { url: 'https://x.test/api/me', method: 'GET', status: 401, cors: '' },
+      { url: 'https://x.test/api/public', method: 'GET', status: 200, cors: '*' },
+    ] },
+    concurrency: { errors: 0, medianMs: 300, p95Ms: 900 },
+  });
+  const byId = Object.fromEntries(findings.map((f) => [f.id, f.status]));
+  assert.equal(byId['crawl-pages'], 'warn');
+  assert.equal(byId['api-surface'], 'warn');
+  assert.equal(byId['concurrency'], 'pass');
+});

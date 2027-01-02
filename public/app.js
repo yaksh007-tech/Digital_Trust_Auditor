@@ -16,7 +16,8 @@ function setProgress(step) {
     'Connecting to the website…',
     'Checking HTTPS, certificate and security headers…',
     'Testing links, forms and mobile readiness…',
-    'Measuring performance and accessibility…',
+    'Loading the page in a real browser (JavaScript, errors, screenshot)…',
+    'Crawling inner pages, checking APIs and accessibility (axe-core)…',
     'Scoring trust signals and writing your fix plan… (sleeping free-tier sites can take a minute to wake)',
   ];
   $('#progress').hidden = false;
@@ -48,7 +49,11 @@ async function runAudit(url) {
     const res = await fetch('/api/audit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({
+        url,
+        testUsername: $('#test-username').value.trim() || undefined,
+        testPassword: $('#test-password').value || undefined,
+      }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || 'The audit could not be completed.');
@@ -89,6 +94,7 @@ function renderReport(report, isSample) {
       + 'Rendered-page checks below cover JS errors, failed requests, covered buttons, mobile overflow and login-form handling.';
     shot.hidden = false;
     browserNote.hidden = true;
+    compareWithPreviousAudit(report);
   } else {
     shot.hidden = true;
     browserNote.hidden = !(report.browserChecks && !report.browserChecks.available);
@@ -381,3 +387,50 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+
+/* Visual regression + score delta, stored only in this browser:
+   each audit saves a small thumbnail and score per URL; the next audit
+   of the same site reports how much the layout changed. */
+function compareWithPreviousAudit(report) {
+  const note = $('#visual-diff');
+  note.hidden = true;
+  if (!report.screenshot || !report.finalUrl) return;
+  const key = `trust-auditor-baseline:${report.finalUrl}`;
+  let previous = null;
+  try { previous = JSON.parse(localStorage.getItem(key) || 'null'); } catch { previous = null; }
+
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160; canvas.height = 100;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 160, 100);
+    const thumb = canvas.toDataURL('image/jpeg', 0.6);
+    if (previous && previous.thumb) {
+      const prevImg = new Image();
+      prevImg.onload = () => {
+        const prevCanvas = document.createElement('canvas');
+        prevCanvas.width = 160; prevCanvas.height = 100;
+        const prevCtx = prevCanvas.getContext('2d');
+        prevCtx.drawImage(prevImg, 0, 0, 160, 100);
+        const a = ctx.getImageData(0, 0, 160, 100).data;
+        const b = prevCtx.getImageData(0, 0, 160, 100).data;
+        let changed = 0;
+        for (let i = 0; i < a.length; i += 4) {
+          if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 90) changed += 1;
+        }
+        const pct = Math.round((changed / (160 * 100)) * 1000) / 10;
+        const delta = report.score - previous.score;
+        note.textContent = `Visual regression vs your last audit of this site (${new Date(previous.at).toLocaleDateString()}): `
+          + `${pct}% of the visible layout changed · Trust Score ${delta >= 0 ? '+' : ''}${delta} (${previous.score} → ${report.score}).`;
+        note.hidden = false;
+      };
+      prevImg.src = previous.thumb;
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify({ thumb, score: report.score, at: report.scannedAt }));
+    } catch { /* storage full: baseline is a bonus */ }
+  };
+  img.src = report.screenshot;
+}
